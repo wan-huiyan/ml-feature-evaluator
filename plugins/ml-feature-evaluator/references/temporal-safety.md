@@ -8,7 +8,7 @@ Before recommending integration, check for temporal leakage — using future inf
 
    | Type | Description | Temporal Guard Strategy |
    |------|-------------|------------------------|
-   | **Current-state snapshot** | One row per entity, latest state only. CRM tables (Salesforce, HubSpot) are often this. | Gate with date columns (`decision_date <= target_date`). Conservative: intermediate states are lost. |
+   | **Current-state snapshot** | One row per entity, latest state only. CRM tables (Salesforce, HubSpot) are often this. | Gate with date columns (`decision_date <= target_date`). Intermediate states are lost, and which rows end up blank can depend on the outcome: see Q6-pre in `value-diagnostic.md` and prefer a history table. |
    | **Event log / append-only** | One row per event, immutable once written. Behavioral tracking, application logs. | Filter by `event_date <= target_date`. No state reconstruction needed. |
    | **Versioned history** | Multiple rows per entity with validity windows. SCD Type 2, CDC, changelogs, audit tables. | Range query: `valid_from <= target_date AND (valid_to IS NULL OR valid_to > target_date)`. Provides exact point-in-time state. |
 

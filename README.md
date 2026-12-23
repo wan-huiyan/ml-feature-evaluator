@@ -106,8 +106,8 @@ Thresholds in **bold** are grounded in published sources. Thresholds in *italic*
 | Leakage ceiling | *<10x spread* | Heuristic; cf. [Kaufman et al. (2012)](https://dl.acm.org/doi/10.1145/2382577.2382579) |
 | Coverage gaps | *>20%* | Heuristic |
 | Entropy reduction | *>30%* | Heuristic |
-| Gain ratio | **Rank-based** (above-average info gain filter, then highest) | [Quinlan (1993)](https://link.springer.com/book/10.1007/BF00993309) |
-| Conditional MI | **Rank-based** (JMI/CMIM scoring) | [Brown et al. (2012)](https://jmlr.org/papers/v13/brown12a.html) |
+| Gain ratio | *>0.3* | Rule of thumb; the measure is from [Quinlan (1993)](https://link.springer.com/book/10.1007/BF00993309) |
+| Conditional MI | *>50% of unconditional MI* | Rule of thumb; the method is from [Brown et al. (2012)](https://jmlr.org/papers/v13/brown12a.html) |
 | Incremental AUC | **p<0.05** (DeLong or bootstrap) | [DeLong et al. (1988)](https://pubmed.ncbi.nlm.nih.gov/3203132/); [Demler et al. (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3684152/) |
 | Population per category | **20-300** per leaf/category | [LightGBM docs](https://lightgbm.readthedocs.io/en/latest/Parameters-Tuning.html); [van der Ploeg et al. (2014)](https://link.springer.com/article/10.1186/1471-2288-14-137) |
 | PSI (drift check) | **<0.10 / 0.10-0.25 / >0.25** | [Siddiqi (2006)](https://www.wiley.com/en-us/Credit+Risk+Scorecards-p-9780471754510); sample-size dependent per [Yurdakul (2018)](https://scholarworks.wmich.edu/dissertations/3208/) |

@@ -38,9 +38,13 @@ Evaluate one candidate field or data source at a time.
 
 | Type | What it keeps | What to use |
 |------|---------------|-------------|
-| **Current-state snapshot** (CRM tables often are) | one row per entity, latest state only | only rows whose last write is before the prediction time |
+| **Current-state snapshot** (CRM tables often are) | one row per entity, latest state only | usable only if every last write is before its prediction |
 | **Event log / append-only** | one row per event, never changed | events with `event_date <= prediction time` |
 | **Versioned history** (SCD2, CDC, audit) | one row per change, with validity dates | the version valid at prediction time |
+
+If any snapshot row was written after its prediction, the field is **NO-GO as stored**. Do not
+drop or blank the late rows: which rows were rewritten can depend on the outcome, so the gap
+itself leaks. Rebuild the value from a history.
 
 A naming convention is not proof. Run the duplicate-key query in `references/temporal-safety.md`
 to see whether a table is upserted or appended. Look for a history table before settling for a

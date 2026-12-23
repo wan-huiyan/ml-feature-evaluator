@@ -319,6 +319,11 @@
       "input_files": [],
       "assertions": [
         {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at|known",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
+        {
           "type": "contains",
           "value": "Q0",
           "description": "References data quality pre-check step"
@@ -351,7 +356,7 @@
         {
           "type": "pattern",
           "value": "Q1.*Q2|Q2.*Q3|Q0.*Q1",
-          "description": "Diagnostic steps appear in sequential order (Q0 before Q1, Q1 before Q2, etc.)"
+          "description": "After the date check, value steps appear in order (Q0 before Q1, Q1 before Q2)"
         },
         {
           "type": "pattern",
@@ -375,6 +380,11 @@
       "prompt": "We want to expand our stage feature from 4 categories to 7. Run the go/no-go diagnostic.",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at|known",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "bucket",
@@ -422,6 +432,11 @@
       "prompt": "Evaluate whether adding the discount_amount from our billing table adds incremental value beyond existing features",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at|known",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "pattern",
           "value": "conditional.*mutual.*information|conditional.*MI|I\\(.*\\|.*\\)",
@@ -571,6 +586,11 @@
       "input_files": [],
       "assertions": [
         {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at|known",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
+        {
           "type": "contains",
           "value": "SHAP",
           "description": "Includes SHAP interaction analysis (Q9)"
@@ -639,6 +659,11 @@
       "prompt": "Run the feature evaluation diagnostic on store_visit_count. I have BigQuery access.",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at|known",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "SELECT",
