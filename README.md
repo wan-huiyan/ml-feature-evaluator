@@ -50,6 +50,19 @@ mkdir -p ~/.claude/skills && cp -R /tmp/ml-feature-evaluator/plugins/ml-feature-
 For another skill in this repo, change the plugin name in the second command, or both
 `ml-feature-evaluator` folder names in the `cp` line.
 
+In Cursor (2.4 or later), copy the same folder to its skills directory, or use the skills CLI:
+
+```bash
+git clone --depth 1 https://github.com/wan-huiyan/ml-feature-evaluator.git /tmp/ml-feature-evaluator
+mkdir -p ~/.cursor/skills && cp -R /tmp/ml-feature-evaluator/plugins/ml-feature-evaluator ~/.cursor/skills/ml-feature-evaluator
+```
+
+```bash
+npx skills add wan-huiyan/ml-feature-evaluator --global
+```
+
+Outside Claude Code, replace `${CLAUDE_SKILL_DIR}` in the skill's commands with the skill folder.
+
 ## Four skills here
 
 | Skill | Use it when |
