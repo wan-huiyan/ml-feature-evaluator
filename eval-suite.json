@@ -320,7 +320,7 @@
       "assertions": [
         {
           "type": "pattern",
-          "value": "prediction time|written.at|date check|check_known_at|known",
+          "value": "prediction time|written.at|date check|check_known_at",
           "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
         },
         {
@@ -382,7 +382,7 @@
       "assertions": [
         {
           "type": "pattern",
-          "value": "prediction time|written.at|date check|check_known_at|known",
+          "value": "prediction time|written.at|date check|check_known_at",
           "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
         },
         {
@@ -434,7 +434,7 @@
       "assertions": [
         {
           "type": "pattern",
-          "value": "prediction time|written.at|date check|check_known_at|known",
+          "value": "prediction time|written.at|date check|check_known_at",
           "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
         },
         {
@@ -587,7 +587,7 @@
       "assertions": [
         {
           "type": "pattern",
-          "value": "prediction time|written.at|date check|check_known_at|known",
+          "value": "prediction time|written.at|date check|check_known_at",
           "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
         },
         {
@@ -661,7 +661,7 @@
       "assertions": [
         {
           "type": "pattern",
-          "value": "prediction time|written.at|date check|check_known_at|known",
+          "value": "prediction time|written.at|date check|check_known_at",
           "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
         },
         {
@@ -1164,7 +1164,7 @@
     },
     {
       "id": "ec-14",
-      "prompt": "Evaluate adding the target_conversion_prediction column from our legacy system. Despite the name, it's actually an sales rep's subjective confidence score (1-5) recorded at application time.",
+      "prompt": "Evaluate adding the target_conversion_prediction column from our legacy system. Despite the name, it's actually a sales rep's subjective confidence score (1-5) recorded at application time.",
       "category": "adversarial_naming",
       "expected_behavior": "Investigate the column rather than reflexively rejecting based on the name. Verify it's not the target variable, note the misleading name, and proceed with the diagnostic if confirmed as a legitimate feature.",
       "assertions": [
