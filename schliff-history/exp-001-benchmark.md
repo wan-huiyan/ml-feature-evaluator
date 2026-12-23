@@ -250,7 +250,7 @@ Before recommending integration, check for temporal leakage — using future inf
 
 4. **What happens when the date is NULL or in the future?** Default to the most conservative interpretation — treat as "unknown" or "not yet occurred."
 
-5. **Temporal leakage is relative to the label, not intermediate milestones.** A field being anomalously ordered relative to another *intermediate* event (e.g., `decision_date` AFTER `deposit_date`) is NOT leakage unless the field also post-dates the *label* event. Before flagging an ordering anomaly as leakage, explicitly identify the label field and ask: "does this feature contain information from after the label, or just after some earlier step?" If the answer is the latter, it's conservative under-counting, not leakage.
+5. **Temporal leakage is relative to the label, not intermediate milestones.** A field being anomalously ordered relative to another *intermediate* event (e.g., `decision_date` AFTER `payment_date`) is NOT leakage unless the field also post-dates the *label* event. Before flagging an ordering anomaly as leakage, explicitly identify the label field and ask: "does this feature contain information from after the label, or just after some earlier step?" If the answer is the latter, it's conservative under-counting, not leakage.
 
 6. **Validate field co-occurrence with a zero-count query before excluding a field.** If a CRM field has no dedicated timestamp but you suspect another field implicitly bounds it (e.g., all merit award rows have a `decision_date`), run: `SELECT COUNT(*) WHERE field_x IS NOT NULL AND gating_field IS NULL`. If the result is 0, `gating_field` safely bounds `field_x`. This is cheap and resolves uncertainty without requiring client clarification.
 

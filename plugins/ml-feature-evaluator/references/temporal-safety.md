@@ -38,7 +38,7 @@ Before recommending integration, check for temporal leakage — using future inf
 
 4. **What happens when the date is NULL or in the future?** Default to the most conservative interpretation — treat as "unknown" or "not yet occurred."
 
-5. **Leakage is relative to the label, not intermediate milestones.** An ordering anomaly vs. an *intermediate* event (e.g., `decision_date` AFTER `deposit_date`) is NOT leakage unless it also post-dates the *label* event.
+5. **Leakage is relative to the label, not intermediate milestones.** An ordering anomaly vs. an *intermediate* event (e.g., `decision_date` AFTER `payment_date`) is NOT leakage unless it also post-dates the *label* event.
 
 6. **Validate co-occurrence before excluding fields.** Run `SELECT COUNT(*) WHERE field_x IS NOT NULL AND gating_field IS NULL` — if 0, `gating_field` safely bounds `field_x`.
 

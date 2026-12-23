@@ -47,7 +47,7 @@
     },
     {
       "id": "pos-7",
-      "prompt": "We have two possible data sources for deposit status — Salesforce and the payment portal. Which one should we use, or both?",
+      "prompt": "We have two possible data sources for payment status — Salesforce and the payment portal. Which one should we use, or both?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Comparing data sources for the same signal"
@@ -461,7 +461,7 @@
     },
     {
       "id": "tc-4",
-      "prompt": "We have two data sources for deposit status — Salesforce deposit_paid_date and payment portal events. Which should we use?",
+      "prompt": "We have two data sources for payment status — Salesforce paid_date and payment portal events. Which should we use?",
       "input_files": [],
       "assertions": [
         {
