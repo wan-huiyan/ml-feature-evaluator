@@ -116,7 +116,7 @@ This query often reveals surprises — codes you didn't know existed, NULL rates
 
 What you're looking for: a monotonic or near-monotonic gradient with at least 3x spread between the lowest and highest categories. If the spread is < 2x, the signal is probably too weak to justify integration.
 
-**Leakage plausibility ceiling:** If the spread is >10x, or any single category has >95% outcome rate while the base rate is <30%, flag for leakage investigation before celebrating. Implausibly strong gradients often indicate the feature encodes information from after the label event (Kaufman, Rosset & Perlich, KDD 2011). Run the temporal safety checklist with extra scrutiny before proceeding. A legitimate >10x spread is possible (e.g., deposited vs. rejected students) but should be explainable by domain knowledge.
+**Leakage plausibility ceiling:** If the spread is >10x, or any single category has >95% outcome rate while the base rate is <30%, flag for leakage investigation before celebrating. Implausibly strong gradients often indicate the feature encodes information from after the label event (Kaufman, Rosset & Perlich, KDD 2011). Run the temporal safety checklist with extra scrutiny before proceeding. A legitimate >10x spread is possible (e.g., accounts with a signed order vs. accounts closed as lost) but should be explainable by domain knowledge.
 
 ### Q3: Bucket Decomposition
 **Purpose:** Quantify how much information is hidden inside the current lumped bucket.
@@ -136,7 +136,7 @@ This is the most important and most often skipped step. For each signal the new 
 - Count entities where existing features already capture the same signal
 - The gap = entities visible to the new source but invisible to existing features
 
-Run one query per signal type (e.g., Q4 for acceptance status, Q5 for deposit status).
+Run one query per signal type (e.g., Q4 for approval status, Q5 for payment status).
 
 If existing features already cover >80% of what the new source provides, the incremental value may not justify the integration cost. If coverage gaps are >20%, the new source sees things existing features miss — that's strong evidence for integration.
 
@@ -254,9 +254,9 @@ Before recommending integration, check for temporal leakage — using future inf
 
 6. **Validate field co-occurrence with a zero-count query before excluding a field.** If a CRM field has no dedicated timestamp but you suspect another field implicitly bounds it (e.g., all merit award rows have a `decision_date`), run: `SELECT COUNT(*) WHERE field_x IS NOT NULL AND gating_field IS NULL`. If the result is 0, `gating_field` safely bounds `field_x`. This is cheap and resolves uncertainty without requiring client clarification.
 
-7. **"Observation point" vs. "journey step" framing.** In training pipelines with a `target_date`, be explicit: `target_date` is where the model *observes*, not a step in the process being modeled. The real-world process has its own timeline (e.g., Application → Acceptance → Deposit → Enrollment). At `target_date`, the model sees wherever the entity currently is on that timeline. Conflating the two causes temporal guard design errors.
+7. **"Observation point" vs. "journey step" framing.** In training pipelines with a `target_date`, be explicit: `target_date` is where the model *observes*, not a step in the process being modeled. The real-world process has its own timeline (e.g., Lead → Quote → Order → Payment). At `target_date`, the model sees wherever the entity currently is on that timeline. Conflating the two causes temporal guard design errors.
 
-8. **Proxy leakage through causal structure.** A feature might not directly encode future information, but it could be a proxy for the label through a causal path. For example, "number of orientation sessions attended" might be safe temporally (all sessions happened before the label date), but if 99% of students who attend orientation also enroll, the feature is essentially encoding the label through a near-deterministic proxy. Check: does the feature have a causal path that goes *through* the outcome? If so, is the correlation explained by the causal structure (legitimate signal) or by the feature being a disguised version of the label (leakage)? (Kapoor & Narayanan, *Patterns* 2023)
+8. **Proxy leakage through causal structure.** A feature might not directly encode future information, but it could be a proxy for the label through a causal path. For example, "number of onboarding calls attended" might be safe temporally (all sessions happened before the label date), but if 99% of users who attend onboarding also buy, the feature is essentially encoding the label through a near-deterministic proxy. Check: does the feature have a causal path that goes *through* the outcome? If so, is the correlation explained by the causal structure (legitimate signal) or by the feature being a disguised version of the label (leakage)? (Kapoor & Narayanan, *Patterns* 2023)
 
 9. **Preprocessing leakage.** Feature engineering that uses statistics computed from the full dataset (train + test) introduces leakage even if the underlying data is clean. Common examples: normalizing with full-dataset mean/std before train/test split, target encoding using all rows, or imputing with population-level statistics. This type of leakage is invisible in the data — it only exists in the code. The implementation plan review should explicitly check that all preprocessing uses only training-fold statistics. (Yang et al., ASE 2022)
 
@@ -297,7 +297,7 @@ If the diagnostic says yes, produce an implementation plan covering:
 7. **Rollback plan** — How to revert if something goes wrong
 8. **Monitoring spec** — Post-deployment feature health contract (inspired by Uber's Model Excellence Scores and Google's TFDV):
    - **Expected NULL rate** — what % of NULLs is acceptable in production? Set a threshold and alert above it.
-   - **Expected distribution** — define the expected value distribution (e.g., "60% In Process, 20% Accepted, 15% Rejected, 5% Deposited"). Alert on significant deviations.
+   - **Expected distribution** — define the expected value distribution (e.g., "60% Open, 20% Won, 15% Lost, 5% Paid"). Alert on significant deviations.
    - **Drift threshold** — what level of distribution shift between training and serving triggers investigation? A common choice is PSI (Population Stability Index) > 0.2.
    - **Feature freshness** — does the serving pipeline compute this feature at the same granularity/recency as training? For batch pipelines, this is usually fine; for real-time, stale cache reads can introduce train/serve skew.
    - **Unknown value alerting** — for categoricals, log and alert when unrecognized values appear (new status codes, new tiers). This catches the "client added a code we didn't map" failure mode.
@@ -375,16 +375,16 @@ Watch for these patterns while writing the plan. Each is a silent-breakage risk 
 | **Backward-compat category name mismatch** | Fallback/`else` branch must emit the **old** category strings the existing model was trained on, not the new names | XGBoost silently produces wrong predictions on unseen categories |
 | **Schema vs SELECT drift** | Only declare columns in the output schema that appear in the final SELECT | Dataform/dbt enforce alignment — intermediate CTE columns in the schema fail at compile time |
 | **Dead code from temporal gating** | When temporal guards NULL out most records' status codes, the fallback path becomes the primary classification path — design it accordingly | Tests written against explicit code sets miss that 99% of records flow through the fallback |
-| **Snapshot tables lack history** | Snapshot tables show terminal state only; temporal guards can't reconstruct intermediate states (e.g., Accepted → Deposited → Withdrawn) | Document affected populations; accept if small and conservative, otherwise find alternative temporal anchors |
+| **Snapshot tables lack history** | Snapshot tables show terminal state only; temporal guards can't reconstruct intermediate states (e.g., Won → Paid → Refunded) | Document affected populations; accept if small and conservative, otherwise find alternative temporal anchors |
 | **Explicit sets vs prefix matching** | Use explicit code sets but add monitoring for unrecognized values: `logger.warning(f"Unknown codes: {observed - known}")` | Explicit sets are safe today but silently misclassify future codes the client adds |
-| **Fallback sentinel conflation** | Check `df['status_code'].isna()` instead of `df[stage_col] == 'No Application'` | Sentinel values conflate "genuinely missing" with "temporally gated away" — fragile if defaults change |
-| **Category ordering** | Order categories least-to-most positive: No Application → Closed → In Process → Accepted → Deposited | Non-monotonic ordinal encoding confuses humans and can affect linear model components |
+| **Fallback sentinel conflation** | Check `df['status_code'].isna()` instead of `df[stage_col] == 'No Record'` | Sentinel values conflate "genuinely missing" with "temporally gated away" — fragile if defaults change |
+| **Category ordering** | Order categories least-to-most positive: No Record → Lost → Open → Won → Paid | Non-monotonic ordinal encoding confuses humans and can affect linear model components |
 
 ## Source Priority When Two Sources Cover the Same Event
 
 - **Coverage determines COALESCE order** — put the higher-coverage source first, not the "richer" one
 - **CRM vs behavioral sources are usually complementary, not substitutable:** CRM captures state/coverage; events capture frequency/recency. Keep both unless they capture truly identical information
-- When a CRM field covers 100% and a behavioral event covers 27% of the same real-world event, the CRM is the primary source
+- When a CRM field covers nearly every row and a behavioral event covers only a minority of the same real-world event, the CRM is the primary source
 
 ## Related Skills
 
@@ -427,8 +427,8 @@ Watch for these patterns while writing the plan. Each is a silent-breakage risk 
 
 - **Skipping coverage gap analysis:** The most common mistake. A new source looks amazing in isolation but adds nothing over existing features.
 - **Trusting field names:** "application_status" might mean current status, historical status, or something else entirely. Always validate against raw data and documentation.
-- **Guessing code meanings from abbreviations:** AF doesn't mean "Application Filed" — it means "Accepted, Pending Final Transcript." Cross-reference against client documentation.
+- **Guessing code meanings from abbreviations:** A two-letter status code often does not mean what it looks like. Cross-reference against client documentation.
 - **Assuming snapshot tables have history:** If the table gets upserted, yesterday's values are gone. Check for incremental/history variants, and validate whether they actually preserve history.
 - **Forgetting to monitor for new codes:** Explicit code sets are safe until the client adds a new status code that silently falls to the default. Always add runtime logging for unrecognized values.
-- **Putting the lower-coverage source first in COALESCE:** Coverage determines priority. Don't default to "behavioral source primary, CRM fallback" when the CRM covers more students.
+- **Putting the lower-coverage source first in COALESCE:** Coverage determines priority. Don't default to "behavioral source primary, CRM fallback" when the CRM covers more customers.
 - **Flagging intermediate-milestone ordering anomalies as leakage:** Check ordering against the *label*, not against other intermediate events in the pipeline.
