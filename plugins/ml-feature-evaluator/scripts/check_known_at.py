@@ -11,6 +11,9 @@ values.csv       entity_id, value, <written-at column>
                  One row per entity (a snapshot table) or one row per write
                  (a history table). The column must say when THAT value was
                  written: a last-modified date, not a creation date.
+                 A blank value written before the prediction is not a value.
+
+A time of exactly 00:00:00 is read as a date with no time of day.
 
 Exit codes
     0  every entity with a value had one before its prediction time
@@ -20,8 +23,10 @@ Exit codes
 """
 import argparse
 import csv
+import io
+import re
 import sys
-from datetime import datetime
+from datetime import datetime, time
 
 KNOWN, LEAK, CANNOT_CHECK = 0, 1, 2
 
@@ -41,10 +46,13 @@ def read_rows(path, needed):
     if not text.endswith(("\n", "\r")):
         raise CannotCheck(f"{path} does not end with a newline, so it may be cut short")
     try:
-        table = list(csv.reader(text.splitlines(keepends=True), strict=True))
+        table = list(csv.reader(io.StringIO(text, newline=""), strict=True))
     except csv.Error as error:
         raise CannotCheck(f"{path} is not valid CSV: {error}")
     header, body = table[0], [row for row in table[1:] if row]
+    repeated = [name for name in needed if header.count(name) > 1]
+    if repeated:
+        raise CannotCheck(f"{path} has more than one column named {', '.join(repeated)}")
     missing = [name for name in needed if name not in header]
     if missing:
         raise CannotCheck(f"{path} has no column {', '.join(missing)}")
@@ -57,19 +65,20 @@ def read_rows(path, needed):
 
 
 def parse_time(text, where):
-    """Return (datetime, has_time_of_day)."""
+    """Return (datetime, has_time_of_day). A date cast to a timestamp reads 00:00:00: no time."""
     text = text.strip()
     if not text:
         raise CannotCheck(f"{where} has no date")
     try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00")), len(text) > 10
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return when, when.time() != time()
     except ValueError:
         raise CannotCheck(f"{where} is not an ISO date: {text!r}")
 
 
 def check(predictions_path, values_path, written_at, never_updated=False):
     """Return (exit_code, lines to print)."""
-    if "creat" in written_at.lower() and not never_updated:
+    if re.search("creat|insert", written_at.lower()) and not never_updated:
         raise CannotCheck(
             f"'{written_at}' looks like a creation date. A row can be created before the "
             "prediction and overwritten after it. Pass the last-modified column, or "
@@ -81,7 +90,7 @@ def check(predictions_path, values_path, written_at, never_updated=False):
     writes = {}
     for number, row in enumerate(values, start=2):
         when = parse_time(row[written_at], f"{values_path} row {number}")
-        writes.setdefault(row["entity_id"], []).append(when)
+        writes.setdefault(row["entity_id"], []).append((*when, not row["value"].strip()))
 
     used = late = no_record = same_day = rewritten = 0
     for number, row in enumerate(predictions, start=2):
@@ -92,13 +101,13 @@ def check(predictions_path, values_path, written_at, never_updated=False):
             no_record += 1
             continue
         earlier = unclear = later = False
-        for when, has_time in writes[row["entity_id"]]:
+        for when, has_time, blank in writes[row["entity_id"]]:
             if (when.tzinfo is None) != (predicted.tzinfo is None):
                 raise CannotCheck("some dates carry a time zone and some do not")
             if when.date() == predicted.date() and not (has_time and predicted_has_time):
                 unclear = True
             elif when <= predicted:
-                earlier = True
+                earlier = earlier or not blank
             else:
                 later = True
         if unclear:  # an as-of join by date could pick up this same-day value
@@ -106,8 +115,10 @@ def check(predictions_path, values_path, written_at, never_updated=False):
         elif earlier:
             used += 1
             rewritten += later
-        else:
+        elif later:  # a blank written late counts too: a cleared field can give the outcome away
             late += 1
+        else:
+            no_record += 1
 
     total = len(predictions)
     lines = [
@@ -124,7 +135,7 @@ def check(predictions_path, values_path, written_at, never_updated=False):
         )
         return LEAK, lines
     if same_day:
-        lines.append("COULD NOT CHECK: add the time of day to both date columns.")
+        lines.append("COULD NOT CHECK: add the time of day to both date columns (00:00:00 is read as no time).")
         return CANNOT_CHECK, lines
     if not used:
         lines.append("COULD NOT CHECK: no prediction has a stored value. Do the ids match?")

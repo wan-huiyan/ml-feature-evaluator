@@ -56,7 +56,7 @@ Export the prediction dates and the field's values with their write dates, then 
 that ships with this skill (Python 3, standard library only):
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/check_known_at.py \
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_known_at.py" \
   --predictions predictions.csv \
   --values values.csv --written-at updated_at
 ```
@@ -70,8 +70,9 @@ written-at column. It decides from dates only.
 | 1 | some predictions only have a value written later | **NO-GO as stored.** Rebuild as of prediction time from a history, or drop it |
 | 2 | could not check | get the missing dates. Never report this as a pass |
 
-`--written-at created_at` is refused, because an upsert keeps `created_at` and replaces the value.
+`--written-at created_at` (or `inserted_at`) is refused, because an upsert keeps `created_at` and replaces the value.
 Pass `--never-updated` only after you have confirmed that rows are only inserted.
+A time of exactly 00:00:00 is read as a date with no time. A blank value is not a value.
 
 ## 4. Check what dates cannot show
 

@@ -17,7 +17,7 @@ class GateTest(unittest.TestCase):
             for name, text in (("p.csv", predictions), ("v.csv", values)):
                 path = Path(folder) / name
                 if text is not None:
-                    path.write_text(text)
+                    path.write_text(text, encoding="utf-8")
                 paths.append(str(path))
             done = subprocess.run(
                 [sys.executable, str(SCRIPT), "--predictions", paths[0], "--values", paths[1],
@@ -75,6 +75,8 @@ class GateTest(unittest.TestCase):
             "short row": "entity_id,value,updated_at\na,1\n",
             "open quote": 'entity_id,value,updated_at\na,"1,2024-01-01\n',
             "no column": "entity_id,value\na,1\n",
+            "written-at column twice": "entity_id,value,updated_at,updated_at\na,1,2024-05-01,2024-01-01\n",
+            "only blank values": "entity_id,value,updated_at\na,,2024-01-01\nb, ,2024-01-01\n",
             "ids do not match": "entity_id,value,updated_at\nzz,1,2024-01-01\n",
             "mixed time zones": "entity_id,value,updated_at\na,1,2024-01-01T00:00:00Z\n",
         }
@@ -85,6 +87,39 @@ class GateTest(unittest.TestCase):
                 self.assertIn("COULD NOT CHECK", out)
         with self.subTest("empty predictions"):
             self.assertEqual(self.run_gate(good, predictions="entity_id,predicted_at\n")[0], 2)
+
+    def test_a_date_cast_to_a_timestamp_has_no_time_of_day(self):
+        written = "entity_id,value,updated_at\na,1,2024-03-01 00:00:00\n"
+        for predicted in ("2024-03-01 12:00:00", "2024-03-01 00:00:00", "2024-03-01"):
+            with self.subTest(predicted):
+                code, out = self.run_gate(written, f"entity_id,predicted_at\na,{predicted}\n")
+                self.assertEqual(code, 2, out)
+
+    def test_a_blank_filled_in_after_the_prediction_is_a_leak(self):
+        code, out = self.run_gate(
+            "entity_id,value,updated_at\na,,2024-01-01\na,5,2024-05-01\nb,2,2024-02-01\n")
+        self.assertEqual(code, 1, out)
+        self.assertIn("1 of 2", out)
+
+    def test_a_value_cleared_after_the_prediction_is_a_leak(self):
+        code, out = self.run_gate("entity_id,value,updated_at\na,,2024-05-01\nb,2,2024-02-01\n")
+        self.assertEqual(code, 1, out)
+
+    def test_a_blank_written_before_counts_as_no_stored_value(self):
+        code, out = self.run_gate("entity_id,value,updated_at\na,,2024-01-01\nb,2,2024-02-01\n")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no stored value: 1", out)
+        self.assertIn("1 of 2 predictions have a value", out)
+
+    def test_inserted_at_is_a_creation_date(self):
+        rows = "entity_id,value,inserted_at\na,1,2024-01-01\nb,2,2024-02-01\n"
+        self.assertEqual(self.run_gate(rows, column="inserted_at")[0], 2)
+        self.assertEqual(self.run_gate(rows, column="inserted_at", extra=["--never-updated"])[0], 0)
+
+    def test_unusual_line_separator_inside_a_value(self):
+        code, out = self.run_gate(
+            "entity_id,value,updated_at\na,x\u2028y,2024-01-01\nb,2,2024-02-01\n")
+        self.assertEqual(code, 0, out)
 
     def test_same_day_write_is_not_hidden_by_an_earlier_one(self):
         code, out = self.run_gate(
