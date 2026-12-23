@@ -25,7 +25,7 @@ gate on intake_score, snapshot table, by updated_at: exit 0
     value written only after the prediction: 0
     written on the prediction day, time unknown: 0
     no stored value: 0
-    KNOWN: every stored value used was written before its prediction. This is only as true as 'updated_at' is.
+    KNOWN: 442 of 442 predictions have a value, and each was written before its prediction. This is only as true as 'updated_at' is.
 gate on review_level, full change history, by updated_at: exit 0
     predictions: 442
     value written before the prediction: 442
@@ -33,7 +33,7 @@ gate on review_level, full change history, by updated_at: exit 0
     written on the prediction day, time unknown: 0
     no stored value: 0
     356 of them were written again later. Train on the value as of the prediction time, not the latest one.
-    KNOWN: every stored value used was written before its prediction. This is only as true as 'updated_at' is.
+    KNOWN: 442 of 442 predictions have a value, and each was written before its prediction. This is only as true as 'updated_at' is.
 
 the same plant with 20 different random seeds, AUC gain (lowest to highest):
   leak: +0.061 to +0.095
