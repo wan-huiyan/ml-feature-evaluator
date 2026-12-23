@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ML Feature Evaluator — Real Output</title>
+<title>ML Feature Evaluator — illustration (made-up numbers)</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -247,6 +247,10 @@
   .check-pass { color: #39d353; }
   .check-warn { color: #f0883e; }
 
+  .madeup { font-size: 10px; border: 1px solid rgba(240,136,62,0.5); color: #f0883e; padding: 2px 8px; border-radius: 4px; margin-left: 10px; vertical-align: middle; }
+  .verdict-mixed { background: rgba(240,136,62,0.14); color: #f0883e; border: 1px solid rgba(240,136,62,0.4); }
+  .why { font-size: 14px; line-height: 1.65; padding: 14px 20px 18px; border-top: 1px solid #21262d; }
+
   .watermark {
     text-align: center; font-size: 11px; color: #484f58;
     padding: 8px;
@@ -266,17 +270,20 @@
       <div class="dot dot-r"></div>
       <div class="dot dot-y"></div>
       <div class="dot dot-g"></div>
-      <div class="header-title">ml-feature-evaluator &mdash; real output</div>
+      <div class="header-title">ml-feature-evaluator &mdash; illustration, made-up numbers</div>
     </div>
     <div class="card-body">
       <div class="prompt-line">
         <span class="path">~/taxi-duration-model</span> <span class="cmd">&gt; Should we expand pickup_zone from 5 borough-level zones to 30 neighborhoods?</span>
       </div>
       <h1>Feature Evaluation: Pickup Zone Expansion (5 &rarr; 30 zones)</h1>
-      <div class="meta">6-query diagnostic &bull; 1.2M trips &bull; 12 monthly cohorts</div>
-      <div class="verdict-badge verdict-go">GO &mdash; All criteria passed</div>
+      <div class="meta">Value diagnostic &bull; 1.2M trips &bull; 12 monthly cohorts</div>
+      <div class="verdict-badge verdict-mixed">GO with 2 of 8 criteria failed: coverage gap and gain ratio</div>
       <div class="summary-text">
-        The "Manhattan" borough bucket hides massive outcome variation: sub-zones range from <span class="num">8.2%</span> to <span class="num">51.7%</span> long-trip rate. Expanding to 30 neighborhoods captures <span class="num">54.6%</span> entropy reduction, fills coverage gaps where existing trip features are blind to <span class="num">12.3%</span> of unmapped pickup zones, retains <span class="num">76.4%</span> of information when conditioned on existing features, and adds <span class="num">+0.130 AUC</span> in cross-validation (p &lt; 0.001).
+        The borough buckets hide large variation: neighborhoods range from <span class="num">8.2%</span> to <span class="num">51.7%</span> long-trip rate.
+        <br><br><strong class="fail">Failed:</strong> coverage gap <span class="num">12.3%</span> (needs &gt;20%), so the new zones see few trips the old ones miss.
+        <br><strong class="fail">Failed:</strong> gain ratio <span class="num">0.187</span> (needs &gt;0.3), so much of the <span class="num">54.6%</span> entropy reduction comes from simply having more categories.
+        <br><br><strong>Why still GO:</strong> the direct test, AUC on held-out folds, improves by <span class="num">+0.130</span> (p &lt; 0.001) and conditional information stays at <span class="num">76.4%</span>. Without that result the verdict would be DEFER.
       </div>
     </div>
   </div>
@@ -342,7 +349,7 @@
 
   <!-- Q4-Q5: Coverage Gaps -->
   <div class="card">
-    <div class="card-title">Q4&ndash;Q5 &mdash; Coverage Gaps (need &gt;20%)</div>
+    <div class="card-title">Q4&ndash;Q5 &mdash; Coverage Gaps (need &gt;20%) &mdash; <span class="fail">FAIL</span> <span class="madeup">made-up numbers</span></div>
     <div class="gap-visual">
       <div class="gap-box">
         <div class="gap-box-title">Unmapped Pickup Zones</div>
@@ -360,7 +367,7 @@
       </div>
     </div>
     <div style="padding:0 20px 16px;font-size:12px;color:#8b949e;text-align:center;">
-      Neighborhood-level zones resolve unmapped pickups that borough-level encoding misses &mdash; <span style="color:#58a6ff;">strong incremental value</span>
+      Both are under the 20% line: <span class="fail">coverage is not a reason to add this field</span>
     </div>
   </div>
 
@@ -385,13 +392,13 @@
     </div>
     <div style="padding:4px 20px 16px;display:flex;justify-content:center;gap:24px;font-family:'JetBrains Mono',monospace;font-size:12px;">
       <span style="color:#8b949e;">Gain ratio: <span style="color:#f0883e;font-weight:600;">0.187</span> <span style="color:#484f58;">(threshold: &gt;0.3)</span></span>
-      <span style="color:#8b949e;">&mdash; moderate when normalized for cardinality</span>
+      <span class="fail">FAIL &mdash; much of the reduction is from having more categories</span>
     </div>
   </div>
 
   <!-- Q7: Conditional MI (NEW in v1.1) -->
   <div class="card">
-    <div class="card-title">Q7 &mdash; Conditional Mutual Information <span style="font-size:9px;background:rgba(57,211,83,0.15);color:#39d353;padding:2px 6px;border-radius:3px;margin-left:8px;vertical-align:middle;">NEW IN V1.1</span></div>
+    <div class="card-title">Q7 &mdash; Conditional Mutual Information</div>
     <div class="card-body" style="display:flex;justify-content:center;gap:20px;">
       <div class="entropy-box" style="border:1px solid #30363d;border-radius:8px;padding:16px 24px;">
         <div class="entropy-label">Unconditional MI</div>
@@ -415,7 +422,7 @@
 
   <!-- Q8: Incremental CV AUC (NEW in v1.1) -->
   <div class="card">
-    <div class="card-title">Q8 &mdash; Incremental CV AUC (ground truth) <span style="font-size:9px;background:rgba(57,211,83,0.15);color:#39d353;padding:2px 6px;border-radius:3px;margin-left:8px;vertical-align:middle;">NEW IN V1.1</span></div>
+    <div class="card-title">Q8 &mdash; Incremental CV AUC (ground truth)</div>
     <div class="card-body" style="display:flex;justify-content:center;gap:20px;">
       <div class="entropy-box" style="border:1px solid #30363d;border-radius:8px;padding:16px 24px;">
         <div class="entropy-label">Baseline AUC</div>
@@ -439,7 +446,7 @@
 
   <!-- Decision Framework -->
   <div class="card">
-    <div class="card-title">Decision Framework</div>
+    <div class="card-title">Decision Framework <span class="madeup">made-up numbers</span></div>
     <div class="card-body" style="padding:0;">
       <table>
         <thead>
@@ -467,13 +474,13 @@
             <td>Coverage gap (unmapped zones)</td>
             <td>&gt;20%</td>
             <td><span class="warn">12.3%</span> unmapped</td>
-            <td><span style="color:#f0883e;font-weight:600;">BELOW</span></td>
+            <td><span class="fail">FAIL</span></td>
           </tr>
           <tr>
             <td>Coverage gap (airport weather)</td>
             <td>&gt;20%</td>
             <td><span class="warn">8.7%</span> missing</td>
-            <td><span style="color:#f0883e;font-weight:600;">BELOW</span></td>
+            <td><span class="fail">FAIL</span></td>
           </tr>
           <tr>
             <td>Entropy reduction</td>
@@ -485,7 +492,7 @@
             <td>Gain ratio</td>
             <td>&gt;0.3</td>
             <td><span class="warn">0.187</span></td>
-            <td><span style="color:#f0883e;font-weight:600;">MODERATE</span></td>
+            <td><span class="fail">FAIL</span></td>
           </tr>
           <tr>
             <td>Conditional MI retention</td>
@@ -507,6 +514,7 @@
           </tr>
         </tbody>
       </table>
+      <div class="why"><strong class="warn">Verdict: GO, with two criteria failed.</strong> The coverage gap (both rows count as one criterion) and the gain ratio fail. The GO rests on the held-out AUC gain, the only direct test of whether the model improves. It does not rest on coverage.</div>
     </div>
   </div>
 
@@ -524,7 +532,7 @@
       </div>
       <div class="check-item">
         <span class="check-icon check-warn">&#9888;</span>
-        <span><strong>Zone mapping lag</strong> &mdash; 12.3% of trips have unmapped <code style="color:#58a6ff;">pickup_zone_id</code> values due to TLC zone boundary updates lagging behind new development areas. Conservative (no leakage) but reduces coverage.</span>
+        <span><strong>Zone mapping lag</strong> &mdash; 12.3% of trips have unmapped <code style="color:#58a6ff;">pickup_zone_id</code> values. Treating them as unknown does not leak, but reduces coverage.</span>
       </div>
       <div class="check-item">
         <span class="check-icon check-pass">&#10003;</span>
@@ -532,13 +540,13 @@
       </div>
       <div class="check-item">
         <span class="check-icon check-pass">&#10003;</span>
-        <span><strong>Not leakage</strong> &mdash; <code style="color:#58a6ff;">trip_distance</code> and <code style="color:#58a6ff;">dropoff_datetime</code> are post-trip fields excluded from features. Only pre-trip fields (<code style="color:#58a6ff;">pickup_datetime</code>, <code style="color:#58a6ff;">pickup_zone_id</code>, <code style="color:#58a6ff;">payment_type</code>) used.</span>
+        <span><strong>Not leakage</strong> &mdash; <code style="color:#58a6ff;">trip_distance</code>, <code style="color:#58a6ff;">dropoff_datetime</code> and <code style="color:#58a6ff;">payment_type</code> are only known once the trip ends, so they are excluded. Only <code style="color:#58a6ff;">pickup_datetime</code> and <code style="color:#58a6ff;">pickup_zone_id</code> are used.</span>
       </div>
     </div>
   </div>
 
   <div class="watermark">
-    Real output from ml-feature-evaluator v1.1 &mdash; <a href="https://github.com/wan-huiyan/ml-feature-evaluator">github.com/wan-huiyan/ml-feature-evaluator</a>
+    Illustration of the value report. The numbers are made up and come from no run. For a measured result see proof/ &mdash; <a href="https://github.com/wan-huiyan/ml-feature-evaluator">github.com/wan-huiyan/ml-feature-evaluator</a>
   </div>
 
 </div>
