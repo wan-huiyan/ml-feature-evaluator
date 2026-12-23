@@ -37,25 +37,12 @@ function extractFrontmatter(md) {
 
 const files = {};
 
-// The canonical Claude Code plugin layout nests each plugin inside a
-// plugins/<name>/ subdirectory, with its manifest at
-// plugins/<name>/.claude-plugin/plugin.json. We discover the first plugin
-// manifest anywhere under plugins/ and fall back to the legacy
-// .claude-plugin/plugin.json location for backwards compatibility.
+// This repo ships several plugins under plugins/. The primary one is the plugin
+// named in package.json; every plugin is also checked in the loop at the end.
+const PRIMARY = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf-8")).name;
+
 function findPluginJson() {
-  // Prefer the canonical plugins/<name>/.claude-plugin/plugin.json layout
-  const pluginsRoot = resolve(ROOT, "plugins");
-  if (existsSync(pluginsRoot)) {
-    for (const entry of readdirSync(pluginsRoot, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        const candidate = resolve(pluginsRoot, entry.name, ".claude-plugin/plugin.json");
-        if (existsSync(candidate)) return candidate;
-      }
-    }
-  }
-  // Legacy fallback: plugin.json at marketplace root
-  const legacy = resolve(ROOT, ".claude-plugin/plugin.json");
-  return existsSync(legacy) ? legacy : null;
+  return resolve(ROOT, "plugins", PRIMARY, ".claude-plugin/plugin.json");
 }
 
 const pluginJsonPath = findPluginJson();
@@ -78,23 +65,8 @@ if (existsSync(packageJsonPath)) {
   files.packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
 }
 
-// Discover the plugin's SKILL.md. In the canonical layout it lives at
-// plugins/<name>/SKILL.md (next to the plugin's .claude-plugin/plugin.json).
-// Fall back to a root SKILL.md for repos using the legacy flat layout.
 function findRootSkillMd() {
-  // Canonical: plugins/<name>/SKILL.md
-  const pluginsRoot = resolve(ROOT, "plugins");
-  if (existsSync(pluginsRoot)) {
-    for (const entry of readdirSync(pluginsRoot, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        const candidate = resolve(pluginsRoot, entry.name, "SKILL.md");
-        if (existsSync(candidate)) return candidate;
-      }
-    }
-  }
-  // Legacy: SKILL.md at the repo root
-  const legacy = resolve(ROOT, "SKILL.md");
-  return existsSync(legacy) ? legacy : null;
+  return resolve(ROOT, "plugins", PRIMARY, "SKILL.md");
 }
 
 const rootSkillMdPath = findRootSkillMd();
@@ -308,6 +280,50 @@ describe("Manifest consistency", () => {
           assert.ok(nestedFm.name, "nested SKILL.md must have a name in frontmatter");
           assert.equal(nestedFm.name, SKILL_NAME);
         });
+      }
+    });
+  }
+});
+
+// Claude Code cuts a skill's listed description at 1536 characters.
+const LISTING_LIMIT = 1536;
+
+function description(md) {
+  const front = md.match(/^---\n([\s\S]*?)\n---/)[1];
+  const block = front.match(/^description:[ \t]*[>|]?[ \t]*\n((?:[ \t]+.*(?:\n|$))+)/m);
+  assert.ok(block, "description must be a block scalar");
+  return block[1].split("\n").map((l) => l.trim()).join(" ").trim();
+}
+
+describe("Every plugin in the marketplace", () => {
+  it("lists every folder under plugins/", () => {
+    const listed = files.marketplaceJson.plugins.map((p) => p.name).sort();
+    assert.deepEqual(listed, readdirSync(resolve(ROOT, "plugins")).sort());
+  });
+
+  for (const entry of files.marketplaceJson.plugins) {
+    const folder = resolve(ROOT, entry.source);
+    it(`${entry.name}: manifest and skill agree`, () => {
+      const manifest = JSON.parse(readFileSync(resolve(folder, ".claude-plugin/plugin.json"), "utf-8"));
+      const md = readFileSync(resolve(folder, "SKILL.md"), "utf-8");
+      const fm = extractFrontmatter(md);
+      assert.equal(manifest.name, entry.name);
+      assert.equal(manifest.version, entry.version);
+      assert.equal(typeof manifest.author, "object", "author must be an object");
+      assert.equal(fm.name, entry.name);
+      if (fm.version) assert.equal(fm.version, entry.version);
+    });
+
+    it(`${entry.name}: description fits the listing`, () => {
+      const length = description(readFileSync(resolve(folder, "SKILL.md"), "utf-8")).length;
+      assert.ok(length <= LISTING_LIMIT, `${length} characters, limit ${LISTING_LIMIT}`);
+    });
+
+    it(`${entry.name}: files the skill names exist`, () => {
+      const md = readFileSync(resolve(folder, "SKILL.md"), "utf-8");
+      const named = md.match(/\b(?:scripts|references)\/[\w.-]+\.(?:py|md)\b/g) || [];
+      for (const path of named) {
+        assert.ok(existsSync(resolve(folder, path)), `${path} is named in SKILL.md and missing`);
       }
     });
   }

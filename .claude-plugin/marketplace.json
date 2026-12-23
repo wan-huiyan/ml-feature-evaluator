@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-ml-feature-evaluator",
-  "description": "Marketplace for ML feature lifecycle skills: go/no-go feature evaluation + post-retrain scoring-drift debugging.",
+  "description": "ML feature skills: was it known at prediction time, triage of a field list, how far back to train, and scoring-column drift after a retrain.",
   "owner": {
     "name": "wan-huiyan"
   },
@@ -9,14 +9,26 @@
     {
       "name": "ml-feature-evaluator",
       "source": "./plugins/ml-feature-evaluator",
-      "description": "Structured 12-step diagnostic for go/no-go feature evaluation in production ML pipelines.",
-      "version": "2.3.0"
+      "description": "Check whether a candidate model feature was known at prediction time, then whether it is worth adding.",
+      "version": "3.0.0"
     },
     {
       "name": "ml-scoring-select-drift",
       "source": "./plugins/ml-scoring-select-drift",
       "description": "Diagnose \"KeyError: [feat_a, ...] not in index\" after a retrain bundle. Covers asymmetric train/score loaders, silent if-col-in-df guards, and Dataform incremental CREATE-TABLE-IF-NOT-EXISTS schema trap. Four permanent defenses + CI parity-test spec.",
       "version": "1.0.0"
+    },
+    {
+      "name": "client-signal-triage",
+      "source": "./plugins/client-signal-triage",
+      "description": "Sort a list of candidate data fields into GO / DEFER / NO-GO by availability, coverage and timing.",
+      "version": "1.2.0"
+    },
+    {
+      "name": "ml-training-window-assessor",
+      "source": "./plugins/ml-training-window-assessor",
+      "description": "Work out how many usable training months each model output has, and whether older data can safely be added.",
+      "version": "3.1.0"
     }
   ]
 }

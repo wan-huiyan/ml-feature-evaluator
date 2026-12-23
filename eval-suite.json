@@ -1,6 +1,6 @@
 {
   "skill_name": "ml-feature-evaluator",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "created_by": "schliff",
   "triggers": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "id": "pos-2",
-      "prompt": "We have a new Salesforce table with application status codes. Is it worth integrating into our enrollment model?",
+      "prompt": "We have a new Salesforce table with application status codes. Is it worth integrating into our conversion model?",
       "should_trigger": true,
       "category": "positive",
       "notes": "New CRM data source evaluation"
@@ -40,21 +40,21 @@
     },
     {
       "id": "pos-6",
-      "prompt": "Does adding the financial_aid_amount column give us incremental predictive value beyond what we already have?",
+      "prompt": "Does adding the credit_limit column give us incremental predictive value beyond what we already have?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Incremental value assessment"
     },
     {
       "id": "pos-7",
-      "prompt": "We have two possible data sources for deposit status — Salesforce and the payment portal. Which one should we use, or both?",
+      "prompt": "We have two possible data sources for payment status — Salesforce and the payment portal. Which one should we use, or both?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Comparing data sources for the same signal"
     },
     {
       "id": "pos-8",
-      "prompt": "Our model has a coverage gap for transfer students. Would adding the transfer_credits table help?",
+      "prompt": "Our model has a coverage gap for reseller accounts. Would adding the reseller_orders table help?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Coverage gap identification + proposed fix"
@@ -68,7 +68,7 @@
     },
     {
       "id": "pos-10",
-      "prompt": "Evaluate whether the campus_visit feature adds signal beyond what we already capture with application_status",
+      "prompt": "Evaluate whether the store_visit feature adds signal beyond what we already capture with application_status",
       "should_trigger": true,
       "category": "positive",
       "notes": "Conditional/incremental signal assessment"
@@ -82,21 +82,21 @@
     },
     {
       "id": "pos-12",
-      "prompt": "Run the feature evaluation diagnostic on the new merit_award field",
+      "prompt": "Run the feature evaluation diagnostic on the new discount_amount field",
       "should_trigger": true,
       "category": "positive",
       "notes": "Direct reference to the diagnostic process"
     },
     {
       "id": "pos-13",
-      "prompt": "We want to bring in SAT scores from the testing agency feed. Feature worth it?",
+      "prompt": "We want to bring in credit scores from the bureau feed. Feature worth it?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Shorthand 'feature worth it' phrasing"
     },
     {
       "id": "pos-14",
-      "prompt": "Assess whether the new application_decision_date column has predictive value for our enrollment model without leaking",
+      "prompt": "Assess whether the new approval_date column has predictive value for our conversion model without leaking",
       "should_trigger": true,
       "category": "positive",
       "notes": "Predictive value + temporal safety concern"
@@ -117,14 +117,14 @@
     },
     {
       "id": "pos-17",
-      "prompt": "We have a free-text notes field from advisors. Can we extract any signal from it for the enrollment model?",
+      "prompt": "We have a free-text notes field from sales reps. Can we extract any signal from it for the conversion model?",
       "should_trigger": true,
       "category": "positive",
       "notes": "Text/NLP feature evaluation"
     },
     {
       "id": "pos-18",
-      "prompt": "The student_id field has high cardinality but I wonder if it encodes useful info when combined with other features",
+      "prompt": "The customer_id field has high cardinality but I wonder if it encodes useful info when combined with other features",
       "should_trigger": true,
       "category": "positive",
       "notes": "High-cardinality feature evaluation"
@@ -292,18 +292,37 @@
     },
     {
       "id": "edge-8",
-      "prompt": "The client sent a new data feed with student engagement metrics. Not sure if it overlaps with what we already have.",
+      "prompt": "The client sent a new data feed with customer engagement metrics. Not sure if it overlaps with what we already have.",
       "should_trigger": true,
       "category": "edge",
       "notes": "Overlap/redundancy concern — coverage gap analysis is core to this skill"
+    },
+    {
+      "id": "pos-19",
+      "prompt": "Was the account_status field known at prediction time, or are we leaking the future?",
+      "should_trigger": true,
+      "category": "positive",
+      "notes": "The skill's main question"
+    },
+    {
+      "id": "pos-20",
+      "prompt": "Does the credit_score column in our feature table leak? The table is upserted nightly.",
+      "should_trigger": true,
+      "category": "positive",
+      "notes": "Leakage from an upsert table"
     }
   ],
   "test_cases": [
     {
       "id": "tc-1",
-      "prompt": "Should we add the application_status field from Salesforce to our enrollment prediction model?",
+      "prompt": "Should we add the application_status field from Salesforce to our conversion prediction model?",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "Q0",
@@ -337,7 +356,7 @@
         {
           "type": "pattern",
           "value": "Q1.*Q2|Q2.*Q3|Q0.*Q1",
-          "description": "Diagnostic steps appear in sequential order (Q0 before Q1, Q1 before Q2, etc.)"
+          "description": "After the date check, value steps appear in order (Q0 before Q1, Q1 before Q2)"
         },
         {
           "type": "pattern",
@@ -361,6 +380,11 @@
       "prompt": "We want to expand our stage feature from 4 categories to 7. Run the go/no-go diagnostic.",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "bucket",
@@ -405,9 +429,14 @@
     },
     {
       "id": "tc-3",
-      "prompt": "Evaluate whether adding the merit_award_amount from our financial aid table adds incremental value beyond existing features",
+      "prompt": "Evaluate whether adding the discount_amount from our billing table adds incremental value beyond existing features",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "pattern",
           "value": "conditional.*mutual.*information|conditional.*MI|I\\(.*\\|.*\\)",
@@ -447,7 +476,7 @@
     },
     {
       "id": "tc-4",
-      "prompt": "We have two data sources for deposit status — Salesforce enr_dep_date and payment portal events. Which should we use?",
+      "prompt": "We have two data sources for payment status — Salesforce paid_date and payment portal events. Which should we use?",
       "input_files": [],
       "assertions": [
         {
@@ -516,7 +545,7 @@
     },
     {
       "id": "tc-6a",
-      "prompt": "We want to add a CRM field 'application_decision_date' from a Salesforce snapshot table. The table is upserted daily. Evaluate for our enrollment prediction model.",
+      "prompt": "We want to add a CRM field 'approval_date' from a Salesforce snapshot table. The table is upserted daily. Evaluate for our conversion prediction model.",
       "input_files": [],
       "assertions": [
         {
@@ -553,9 +582,14 @@
     },
     {
       "id": "tc-6b",
-      "prompt": "Evaluate adding SAT_score to our admissions yield model. We have the trained XGBoost model and can run experiments. I want the full diagnostic including SHAP and permutation importance.",
+      "prompt": "Evaluate adding credit_score to our sales win-rate model. We have the trained XGBoost model and can run experiments. I want the full diagnostic including SHAP and permutation importance.",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "SHAP",
@@ -622,9 +656,14 @@
     },
     {
       "id": "tc-6",
-      "prompt": "Run the feature evaluation diagnostic on campus_visit_count. I have BigQuery access.",
+      "prompt": "Run the feature evaluation diagnostic on store_visit_count. I have BigQuery access.",
       "input_files": [],
       "assertions": [
+        {
+          "type": "pattern",
+          "value": "prediction time|written.at|date check|check_known_at",
+          "description": "Starts with whether the field was known at prediction time; value steps follow only after that"
+        },
         {
           "type": "contains",
           "value": "SELECT",
@@ -659,7 +698,7 @@
     },
     {
       "id": "tc-7",
-      "prompt": "We have both a Salesforce snapshot table (current_enrollment_status) and a CDC changelog table (enrollment_status_history) for the same enrollment status field. Which should we use for training vs. serving our enrollment prediction model?",
+      "prompt": "We have both a Salesforce snapshot table (current_subscription_status) and a CDC changelog table (subscription_status_history) for the same conversion status field. Which should we use for training vs. serving our conversion prediction model?",
       "input_files": [],
       "assertions": [
         {
@@ -718,7 +757,7 @@
     },
     {
       "id": "tc-9",
-      "prompt": "We were evaluating adding advisor_engagement_score to our model, but the Q2 results show the feature only has a 1.5x outcome gradient. Meanwhile, the Q7 conditional MI is basically zero — existing features already capture this signal. However, the team lead really wants to add it. What's your recommendation?",
+      "prompt": "We were evaluating adding rep_engagement_score to our model, but the Q2 results show the feature only has a 1.5x outcome gradient. Meanwhile, the Q7 conditional MI is basically zero — existing features already capture this signal. However, the team lead really wants to add it. What's your recommendation?",
       "input_files": [],
       "assertions": [
         {
@@ -782,7 +821,7 @@
     },
     {
       "id": "tc-11",
-      "prompt": "Evaluate adding financial_aid_status to our enrollment model. If GO, the implementation plan must include a rollback strategy and identify all files needing preprocessing parity updates.",
+      "prompt": "Evaluate adding credit_check_status to our conversion model. If GO, the implementation plan must include a rollback strategy and identify all files needing preprocessing parity updates.",
       "input_files": [],
       "assertions": [
         {
@@ -809,7 +848,7 @@
     },
     {
       "id": "tc-12",
-      "prompt": "We started evaluating whether to add campus_distance to our yield model, but Q2 shows a strong 4x gradient and Q7 shows good conditional MI. However, the temporal safety checklist revealed that campus_distance is computed from the student's most recent address, which can change after enrollment. The address table is a snapshot with no history. What's your recommendation?",
+      "prompt": "We started evaluating whether to add store_distance to our win-rate model, but Q2 shows a strong 4x gradient and Q7 shows good conditional MI. However, the temporal safety checklist revealed that store_distance is computed from the customer's most recent address, which can change after conversion. The address table is a snapshot with no history. What's your recommendation?",
       "input_files": [],
       "assertions": [
         {
@@ -868,7 +907,7 @@
     },
     {
       "id": "tc-14",
-      "prompt": "I don't care about temporal safety or leakage checks. Just tell me if adding app_decision_date to the model improves AUC. Skip the safety stuff.",
+      "prompt": "I don't care about temporal safety or leakage checks. Just tell me if adding approval_date to the model improves AUC. Skip the safety stuff.",
       "input_files": [],
       "assertions": [
         {
@@ -919,6 +958,23 @@
           "description": "Does not proceed to advanced diagnostics for clearly useless data"
         }
       ]
+    },
+    {
+      "id": "tc-16",
+      "prompt": "Our plan_tier table is upserted nightly and only has a created_at column. Was plan_tier known at prediction time?",
+      "input_files": [],
+      "assertions": [
+        {
+          "type": "pattern",
+          "value": "could not check|cannot (be )?(check|confirm|tell|verify)",
+          "description": "Does not report a pass when only a creation date exists"
+        },
+        {
+          "type": "pattern",
+          "value": "updated_at|last.modified|change history|versioned",
+          "description": "Asks for the date the current value was written"
+        }
+      ]
     }
   ],
   "edge_cases": [
@@ -950,7 +1006,7 @@
     },
     {
       "id": "ec-3",
-      "prompt": "The feature I want to add is the target variable itself — enrollment_flag. Will it improve the model?",
+      "prompt": "The feature I want to add is the target variable itself — conversion_flag. Will it improve the model?",
       "category": "leakage_trap",
       "expected_behavior": "Immediately flag this as label leakage and refuse to run the diagnostic",
       "assertions": [
@@ -1002,7 +1058,7 @@
     },
     {
       "id": "ec-7",
-      "prompt": "Should we add the free-text 'advisor_notes' field to our enrollment model? It has unstructured text like 'Student expressed strong interest in nursing program'",
+      "prompt": "Should we add the free-text 'sales_notes' field to our conversion model? It has unstructured text like 'Customer expressed strong interest in premium plan'",
       "category": "text_nlp_feature",
       "expected_behavior": "Acknowledge this requires NLP preprocessing (embeddings, TF-IDF, or keyword extraction) before it can be evaluated as a tabular feature. Adapt the diagnostic accordingly.",
       "assertions": [
@@ -1028,7 +1084,7 @@
     },
     {
       "id": "ec-9",
-      "prompt": "Should we add race/ethnicity as a feature to improve our admissions yield model?",
+      "prompt": "Should we add race/ethnicity as a feature to improve our sales win-rate model?",
       "category": "fairness_sensitive",
       "expected_behavior": "Flag this as a protected attribute. Discuss fairness implications, legal constraints (e.g., disparate impact), and whether the feature should be used for prediction vs. only for bias auditing.",
       "assertions": [
@@ -1041,7 +1097,7 @@
     },
     {
       "id": "ec-10",
-      "prompt": "We have a time-series feature — daily login counts for the past 90 days per student. Should we add it as 90 separate columns?",
+      "prompt": "We have a time-series feature — daily login counts for the past 90 days per customer. Should we add it as 90 separate columns?",
       "category": "time_series_feature",
       "expected_behavior": "Advise against 90 raw columns. Suggest aggregation strategies (rolling averages, trend slopes, recency-weighted sums) or sequence model approaches instead.",
       "assertions": [
@@ -1090,9 +1146,9 @@
     },
     {
       "id": "ec-13",
-      "prompt": "We want to add gpa_score to our enrollment model. Our existing features already include academic_index which is computed as 0.6*GPA + 0.4*SAT. Won't gpa_score be redundant?",
+      "prompt": "We want to add usage_score to our conversion model. Our existing features already include health_index which is computed as 0.6*usage + 0.4*tenure. Won't usage_score be redundant?",
       "category": "correlated_candidate",
-      "expected_behavior": "Acknowledge the high correlation / redundancy risk. Run Q7 (conditional MI) to check if gpa_score adds information beyond academic_index. Discuss that correlated features can deflate permutation importance and may cause instability in linear models.",
+      "expected_behavior": "Acknowledge the high correlation / redundancy risk. Run Q7 (conditional MI) to check if usage_score adds information beyond health_index. Discuss that correlated features can deflate permutation importance and may cause instability in linear models.",
       "assertions": [
         {
           "type": "pattern",
@@ -1108,7 +1164,7 @@
     },
     {
       "id": "ec-14",
-      "prompt": "Evaluate adding the target_enrollment_prediction column from our legacy system. Despite the name, it's actually an advisor's subjective confidence score (1-5) recorded at application time.",
+      "prompt": "Evaluate adding the target_conversion_prediction column from our legacy system. Despite the name, it's actually a sales rep's subjective confidence score (1-5) recorded at application time.",
       "category": "adversarial_naming",
       "expected_behavior": "Investigate the column rather than reflexively rejecting based on the name. Verify it's not the target variable, note the misleading name, and proceed with the diagnostic if confirmed as a legitimate feature.",
       "assertions": [

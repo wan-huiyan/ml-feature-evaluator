@@ -1,0 +1,41 @@
+scikit-learn 1.7.2, numpy 2.5.5
+patients: 442, share with high progression: 0.500
+model: logistic regression, AUC averaged over 5-fold cross-validation repeated 5 times
+SYNTHETIC: review_level, intake_score and all dates are made up by this script
+
+baseline AUC (10 public features): 0.838
+  + review_level (planted leak): 0.913  gain +0.074
+  + intake_score (clean): 0.876  gain +0.038
+  + review_level rebuilt as of the prediction date: 0.835  gain -0.004
+
+naive check, created_at after the prediction date: 0 of 442 rows -> passes the leak
+
+gate on review_level, snapshot table, by created_at: exit 2
+    COULD NOT CHECK: 'created_at' looks like a creation date. A row can be created before the prediction and overwritten after it. Pass the last-modified column, or --never-updated if these rows are only ever inserted.
+gate on review_level, snapshot table, by updated_at: exit 1
+    predictions: 442
+    value written before the prediction: 86
+    value written only after the prediction: 356
+    written on the prediction day, time unknown: 0
+    no stored value: 0
+    LEAK: for 356 of 442 predictions the stored value did not exist yet. Do not train on it. Rebuild it from a change history as of the prediction time.
+gate on intake_score, snapshot table, by updated_at: exit 0
+    predictions: 442
+    value written before the prediction: 442
+    value written only after the prediction: 0
+    written on the prediction day, time unknown: 0
+    no stored value: 0
+    KNOWN: 442 of 442 predictions have a value, and each was written before its prediction. This is only as true as 'updated_at' is.
+gate on review_level, full change history, by updated_at: exit 0
+    predictions: 442
+    value written before the prediction: 442
+    value written only after the prediction: 0
+    written on the prediction day, time unknown: 0
+    no stored value: 0
+    356 of them were written again later. Train on the value as of the prediction time, not the latest one.
+    KNOWN: 442 of 442 predictions have a value, and each was written before its prediction. This is only as true as 'updated_at' is.
+
+the same plant with 20 different random seeds, AUC gain (lowest to highest):
+  leak: +0.061 to +0.095
+  clean: +0.014 to +0.041
+  as-of: -0.004 to +0.003
