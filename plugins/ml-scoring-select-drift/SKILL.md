@@ -199,7 +199,7 @@ Preferred permanent fix — pick one:
 
 ## Notes
 
-- This pattern is not Barry-specific. It appears in any ML pipeline where:
+- This pattern is not specific to one project. It appears in any ML pipeline where:
   training has a wide-open data loader (SELECT *, pandas `read_parquet` without column
   selection, etc.) and scoring has a narrowed explicit loader for throughput reasons.
 - When the companion Dataform incremental trap is ALSO present, the table DROP + rebuild

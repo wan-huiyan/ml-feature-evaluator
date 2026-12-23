@@ -3,11 +3,11 @@ name: ml-feature-evaluator
 version: 2.3.1
 date: 2026-04-16
 author: wan-huiyan
-# CHANGELOG 2.3.1 (2026-04-16) — Q6-pre generalisation (Barry U S89 playbook feedback):
+# CHANGELOG 2.3.1 (2026-04-16) — Q6-pre generalisation (playbook feedback from a live project):
 #   - Q6-pre: extended to cover tenure-encoded features in addition to stage-encoded.
 #     Progressors can hide in the "past-state" sentinel (e.g., 999 for already-submitted)
 #     just as easily as in NULL — the same stratification principle applies.
-# CHANGELOG 2.3.0 (2026-04-16) — Barry U S88 session frictions integrated:
+# CHANGELOG 2.3.0 (2026-04-16) — live-session frictions integrated:
 #   - Q2: event-attendance leakage subpattern (post-outcome event filter)
 #   - Q6-pre: stratify NULL bucket before rejecting on "0% in named bucket" finding
 #   - Temporal Safety §1: dedup-query verification for upsert vs append mode
