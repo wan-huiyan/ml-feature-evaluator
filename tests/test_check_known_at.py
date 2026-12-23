@@ -86,6 +86,16 @@ class GateTest(unittest.TestCase):
         with self.subTest("empty predictions"):
             self.assertEqual(self.run_gate(good, predictions="entity_id,predicted_at\n")[0], 2)
 
+    def test_same_day_write_is_not_hidden_by_an_earlier_one(self):
+        code, out = self.run_gate(
+            "entity_id,value,updated_at\na,1,2024-01-01\na,9,2024-03-01\nb,2,2024-02-01\n")
+        self.assertEqual(code, 2, out)
+
+    def test_pass_says_how_many_predictions_had_no_value(self):
+        code, out = self.run_gate("entity_id,value,updated_at\na,1,2024-01-01\n")
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"KNOWN.*1 of 2 predictions have a value")
+
 
 if __name__ == "__main__":
     unittest.main()

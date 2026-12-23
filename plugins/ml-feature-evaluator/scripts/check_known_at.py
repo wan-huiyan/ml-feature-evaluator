@@ -101,11 +101,11 @@ def check(predictions_path, values_path, written_at, never_updated=False):
                 earlier = True
             else:
                 later = True
-        if earlier:
+        if unclear:  # an as-of join by date could pick up this same-day value
+            same_day += 1
+        elif earlier:
             used += 1
             rewritten += later
-        elif unclear:
-            same_day += 1
         else:
             late += 1
 
@@ -135,8 +135,8 @@ def check(predictions_path, values_path, written_at, never_updated=False):
             "prediction time, not the latest one."
         )
     lines.append(
-        "KNOWN: every stored value used was written before its prediction. This is only as "
-        f"true as '{written_at}' is."
+        f"KNOWN: {used} of {total} predictions have a value, and each was written before its "
+        f"prediction. This is only as true as '{written_at}' is."
     )
     return KNOWN, lines
 
