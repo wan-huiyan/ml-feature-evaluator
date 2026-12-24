@@ -31,8 +31,8 @@ when its gain was too small to tell from chance on 442 rows.
 Step 2 is Q8 in [`value-diagnostic.md`](plugins/ml-feature-evaluator/references/value-diagnostic.md)
 (gain above 0.005 with p < 0.05), coded in the proof script with a t-test corrected for folds that
 share rows. The skill's other value criteria were not run. This shows the steps work on traps that
-were planted. It does not show how often your data has them, and it was not compared with Claude
-working without the skill.
+were planted. It does not show how often your data has them. A separate test of Claude with
+and without the skill, on a similar task, [came out as a tie](#with-and-without-the-skills).
 
 Script: [`proof/planted_leak.py`](proof/planted_leak.py). Full output: [`proof/output.txt`](proof/output.txt).
 Run it with `python3 proof/planted_leak.py` (needs scikit-learn and numpy).
@@ -158,7 +158,7 @@ Two tasks on invented data, three runs each, marked blind:
 | Sort 15 client fields into use, wait and leave out (`client-signal-triage`) | Opus 5.6 | 20.0 | 20.0 | 20 |
 | | Sonnet 5.6 | 20.0 | 20.0 | 20 |
 
-**A tie.** When the dates are in front of it, a current model finds the leak without this skill. What the skill adds is
+**A tie.** A current model finds these traps without the skills. What the skill adds is
 the script that checks every row, and the same questions asked every time. Neither was scored here.
 [Tasks, answers and scores](proof/with-and-without/).
 

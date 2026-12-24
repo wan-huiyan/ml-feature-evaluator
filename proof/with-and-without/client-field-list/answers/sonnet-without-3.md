@@ -1,26 +1,28 @@
-Use 8 fields now, wait on 2 and leave out 5. The test for each: would we know this value on day 7, and does what we pull today for last year's trials match what we would have seen then?
+The test I applied: would the value we pull today be the same value we knew on day 7? If not, the model learns from the future and will look better in testing than in use.
 
-#  | Field                        | Decision  | Reason
-1  | signup_channel               | USE       | Fixed at signup.
-2  | company_size_band            | WAIT      | Today's value may have been refreshed, or corrected by sales at deal close. Needs the value as of day 7.
-3  | logins_day_1_to_7            | USE       | Timestamped, days 1 to 7 only.
-4  | billing_country              | LEAVE OUT | Comes from the payment form, so having a value largely reveals the outcome.
-5  | projects_created_day_1_to_7  | USE       | Timestamped, days 1 to 7 only.
-6  | prior_cancellations          | USE       | Known before the trial starts.
-7  | subscription_plan            | LEAVE OUT | Likely set on payment (filled 21%), which would give away the answer.
-8  | job_title_group              | USE       | Picked at signup and cannot change.
-9  | first_ticket_sentiment       | LEAVE OUT | Usually scored about three weeks after the ticket opens, too late for day 7.
-10 | fax_number                   | LEAVE OUT | Almost always empty (0.3% filled).
-11 | paid_accounts_same_domain    | USE       | Rebuilt as of trial start.
-12 | total_sessions               | WAIT      | Includes sessions after day 7. Recount days 1 to 7 from timestamped session records, if they exist.
-13 | teammates_invited_day_1_to_7 | USE       | Timestamped, days 1 to 7 only.
-14 | nps_score                    | LEAVE OUT | Collected on day 45, after the outcome.
-15 | trial_start_weekday          | USE       | Known on day 1.
+| Field | Decision | Reason |
+|---|---|---|
+| signup_channel | USE | Fixed at signup. |
+| company_size_band | WAIT | Updated over time; needs dated history giving the day-7 value. |
+| logins_day_1_to_7 | USE | Timestamped and limited to the first week. |
+| billing_country | WAIT | Only 22% filled, possibly entered at payment; check when it is captured. |
+| projects_created_day_1_to_7 | USE | Timestamped and limited to the first week. |
+| prior_cancellations | USE | History from before the trial started. |
+| subscription_plan | LEAVE OUT | Likely set on subscribing, so it gives away the answer. |
+| job_title_group | USE | Set at signup and cannot be edited. |
+| first_ticket_sentiment | WAIT | Scored after ticket closure; keep only scores timestamped by day 7. |
+| fax_number | LEAVE OUT | Almost empty (0.3%). |
+| paid_accounts_same_domain | USE | Rebuilt as of trial start; exclude public email domains such as Gmail. |
+| total_sessions | WAIT | Includes activity after day 7; recount days 1 to 7 from timestamped records, if they exist. |
+| teammates_invited_day_1_to_7 | USE | Timestamped and limited to the first week. |
+| nps_score | LEAVE OUT | Collected on day 45, after the prediction and the outcome. |
+| trial_start_weekday | USE | Known when the trial starts. |
 
-Things to check:
+That gives 8 to use, 4 to wait on and 3 to leave out.
 
-- Company size: if no past values are stored, start saving a dated copy now.
-- Plan: please confirm when it is written. If trial users choose a plan before day 7 and we can recover that choice, it could be reconsidered.
-- Same-domain accounts: exclude shared email providers such as gmail.com, or unrelated customers will be counted together.
-- Ticket sentiment: a different field, scored automatically from ticket text available by day 7, could be tested later.
-- Who gets scored: decide how to treat accounts that have already paid or cancelled by day 7. I would leave them out of training and scoring, since their result is largely known.
+A high fill rate does not make a field safe: company_size_band and total_sessions are well filled but reflect today, not day 7.
+
+Three things to settle before training:
+- Accounts that have already paid by day 7 should be excluded, since there is nothing left to predict for them.
+- Define "on a paid subscription by day 30" precisely, including someone who pays and then cancels or is refunded before day 30.
+- Test on the most recent trials, training on earlier ones, to mimic how the model will be used.
