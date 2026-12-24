@@ -5,25 +5,34 @@ A [Claude Code](https://claude.com/claude-code) skill for data scientists adding
 model. Before you spend a week wiring it in, it answers one question: **was this field known at
 prediction time?** Then, if you ask, whether it is worth adding.
 
-## The check, on a planted leak
+## The check, on a planted leak and a redundant field
 
 Public data: the diabetes set bundled with scikit-learn (442 patients; does the disease progress more
-than the median in the next year). **Synthetic:** two extra fields and every date are made up by the
-script. `review_level` is created before the prediction and overwritten after the outcome.
-`intake_score` is written once, before the prediction.
+than the median in the next year). **Synthetic:** three extra fields and every date are made up by the
+script. `review_level` is created before the prediction and overwritten after the outcome (the leak).
+`risk_index` is three of the public columns added up, plus noise (redundant). `intake_score` is written
+once, before the prediction (honest).
 
-| Field added to the 10 public ones | Cross-validated AUC | The date check says |
-|---|---|---|
-| nothing (baseline) | 0.838 | |
-| `review_level`, as stored (planted leak) | 0.913 | **LEAK**: 356 of 442 values did not exist yet |
-| `intake_score` (clean) | 0.876 | **KNOWN** |
-| `review_level`, rebuilt as of the prediction date | 0.835 | |
+| Field added to the 10 public ones | AUC alone | AUC with the 10 (without it: 0.838) | 1. Date check | 2. Gain test (Q8) | Result |
+|---|---|---|---|---|---|
+| `review_level`, as stored (leak) | 0.823 | 0.913 | **LEAK**: 356 of 442 values did not exist yet | +0.074, would pass | **turned down** at step 1 |
+| `risk_index` (redundant) | 0.811 | 0.836 | **KNOWN** | -0.002, p = 0.25 | **turned down** at step 2 |
+| `intake_score` (honest) | 0.728 | 0.876 | **KNOWN** | +0.038, p = 0.009 | **let through** |
 
-The AUC gain says "add it". A check on `created_at` passes it, because no row was created late. The
-last-write date catches it, and rebuilding the value as of the prediction date removes the whole gain.
+Each step misses what the other catches. The gain alone says to add the leak. The date check passes the
+redundant field, which looks good on its own. A check on `created_at` also passes the leak, because no
+row was created late; the last-write date catches it, and `review_level` rebuilt as of the prediction
+date scores 0.835, so the whole gain is gone.
 
-This shows the check works on a leak that was planted. It does not show how often your data has one,
-and it was not compared with Claude working without the skill.
+With 20 different random seeds for the three made-up fields: the leak was turned down 20 of 20 times,
+the redundant field 20 of 20, and **the honest field was let through 18 times and turned down twice**,
+when its gain was too small to tell from chance on 442 rows.
+
+Step 2 is Q8 in [`value-diagnostic.md`](plugins/ml-feature-evaluator/references/value-diagnostic.md)
+(gain above 0.005 with p < 0.05), coded in the proof script with a t-test corrected for folds that
+share rows. The skill's other value criteria were not run. This shows the steps work on traps that
+were planted. It does not show how often your data has them, and it was not compared with Claude
+working without the skill.
 
 Script: [`proof/planted_leak.py`](proof/planted_leak.py). Full output: [`proof/output.txt`](proof/output.txt).
 Run it with `python3 proof/planted_leak.py` (needs scikit-learn and numpy).

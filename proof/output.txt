@@ -1,7 +1,7 @@
 scikit-learn 1.7.2, numpy 2.5.5
 patients: 442, share with high progression: 0.500
 model: logistic regression, AUC averaged over 5-fold cross-validation repeated 5 times
-SYNTHETIC: review_level, intake_score and all dates are made up by this script
+SYNTHETIC: review_level, risk_index, intake_score and all dates are made up by this script
 
 baseline AUC (10 public features): 0.838
   + review_level (planted leak): 0.913  gain +0.074
@@ -39,3 +39,15 @@ the same plant with 20 different random seeds, AUC gain (lowest to highest):
   leak: +0.061 to +0.095
   clean: +0.014 to +0.041
   as-of: -0.004 to +0.003
+
+THE GATE ON THREE FIELDS: date check, then Q8 (gain above 0.005 with p < 0.05)
+Q8 is also shown for a field the date check stops, to show what it would have said
+field                    AUC alone  with field  date check  Q8 gain        p  Q8 alone gate
+review_level (leaky)         0.823       0.913        LEAK   +0.074  <0.0001  GO       NO-GO at the date check
+risk_index (redundant)       0.811       0.836       KNOWN   -0.002   0.2526  NO-GO    NO-GO at Q8
+intake_score (honest)        0.728       0.876       KNOWN   +0.038   0.0092  GO       GO
+
+the same three fields with 20 different random seeds:
+  review_level (leaky)    NO-GO at the date check: 20 of 20; Q8 gain +0.061 to +0.095
+  risk_index (redundant)  NO-GO at Q8: 20 of 20; Q8 gain -0.002 to +0.002
+  intake_score (honest)   GO: 18, NO-GO at Q8: 2 of 20; Q8 gain +0.014 to +0.041
