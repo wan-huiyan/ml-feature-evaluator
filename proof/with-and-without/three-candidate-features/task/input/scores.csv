@@ -1,0 +1,8 @@
+feature,in_model_today,description,auc_alone,cv_auc_model_today,cv_auc_model_with_it_added,cv_std_across_folds
+logins_30d,yes,logins in the 30 days before the scoring date,0.68,0.741,,0.006
+active_days_30d,yes,days with at least one session in the 30 days before the scoring date,0.70,0.741,,0.006
+tenure_months,yes,months since signup,0.59,0.741,,0.006
+support_tickets_90d,yes,tickets opened in the 90 days before the scoring date,0.57,0.741,,0.006
+account_health_rating,no,1 to 5 rating shown on the account page; tested with today's stored value,0.83,0.741,0.868,0.006
+engagement_index,no,score built by the product team from session activity; tested with today's stored value,0.71,0.741,0.742,0.006
+contract_discount_pct,no,discount agreed in the contract; tested with the value in force on 2025-06-01,0.60,0.741,0.763,0.006

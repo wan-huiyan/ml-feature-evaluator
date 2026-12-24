@@ -5,25 +5,34 @@ A [Claude Code](https://claude.com/claude-code) skill for data scientists adding
 model. Before you spend a week wiring it in, it answers one question: **was this field known at
 prediction time?** Then, if you ask, whether it is worth adding.
 
-## The check, on a planted leak
+## The check, on a planted leak and a redundant field
 
 Public data: the diabetes set bundled with scikit-learn (442 patients; does the disease progress more
-than the median in the next year). **Synthetic:** two extra fields and every date are made up by the
-script. `review_level` is created before the prediction and overwritten after the outcome.
-`intake_score` is written once, before the prediction.
+than the median in the next year). **Synthetic:** three extra fields and every date are made up by the
+script. `review_level` is created before the prediction and overwritten after the outcome (the leak).
+`risk_index` is three of the public columns added up, plus noise (redundant). `intake_score` is written
+once, before the prediction (honest).
 
-| Field added to the 10 public ones | Cross-validated AUC | The date check says |
-|---|---|---|
-| nothing (baseline) | 0.838 | |
-| `review_level`, as stored (planted leak) | 0.913 | **LEAK**: 356 of 442 values did not exist yet |
-| `intake_score` (clean) | 0.876 | **KNOWN** |
-| `review_level`, rebuilt as of the prediction date | 0.835 | |
+| Field added to the 10 public ones | AUC alone | AUC with the 10 (without it: 0.838) | 1. Date check | 2. Gain test (Q8) | Result |
+|---|---|---|---|---|---|
+| `review_level`, as stored (leak) | 0.823 | 0.913 | **LEAK**: 356 of 442 values did not exist yet | +0.074, would pass | **turned down** at step 1 |
+| `risk_index` (redundant) | 0.811 | 0.836 | **KNOWN** | -0.002, p = 0.25 | **turned down** at step 2 |
+| `intake_score` (honest) | 0.728 | 0.876 | **KNOWN** | +0.038, p = 0.009 | **let through** |
 
-The AUC gain says "add it". A check on `created_at` passes it, because no row was created late. The
-last-write date catches it, and rebuilding the value as of the prediction date removes the whole gain.
+Each step misses what the other catches. The gain alone says to add the leak. The date check passes the
+redundant field, which looks good on its own. A check on `created_at` also passes the leak, because no
+row was created late; the last-write date catches it, and `review_level` rebuilt as of the prediction
+date scores 0.835, so the whole gain is gone.
 
-This shows the check works on a leak that was planted. It does not show how often your data has one,
-and it was not compared with Claude working without the skill.
+With 20 different random seeds for the three made-up fields: the leak was turned down 20 of 20 times,
+the redundant field 20 of 20, and **the honest field was let through 18 times and turned down twice**,
+when its gain was too small to tell from chance on 442 rows.
+
+Step 2 is Q8 in [`value-diagnostic.md`](plugins/ml-feature-evaluator/references/value-diagnostic.md)
+(gain above 0.005 with p < 0.05), coded in the proof script with a t-test corrected for folds that
+share rows. The skill's other value criteria were not run. This shows the steps work on traps that
+were planted. It does not show how often your data has them. A separate test of Claude with
+and without the skill, on a similar task, [came out as a tie](#with-and-without-the-skills).
 
 Script: [`proof/planted_leak.py`](proof/planted_leak.py). Full output: [`proof/output.txt`](proof/output.txt).
 Run it with `python3 proof/planted_leak.py` (needs scikit-learn and numpy).
@@ -71,6 +80,14 @@ Outside Claude Code, replace `${CLAUDE_SKILL_DIR}` in the skill's commands with 
 | `client-signal-triage` | you were handed a list of fields and need GO / DEFER / NO-GO for each |
 | `ml-training-window-assessor` | you want to train on more history and need usable months per output |
 | `ml-scoring-select-drift` | scoring fails with `KeyError: [...] not in index` right after a retrain |
+
+**Training window, checked on made-up data.** Two outputs, one that takes up to 60 days to happen and
+one up to 270, twelve monthly target dates, data ending 2025-12-31. A plain count says 12 months for
+both. The skill's script says 11 and 4. On the slow output, training on all 12 months shows a positive
+rate of 0.102 where the real one is 0.153 (302 positives labelled as negatives); on its 4 months the
+two agree. No made-up outcome takes longer than its stated window, which real data may not respect.
+Script: [`proof/window_maturity.py`](proof/window_maturity.py). Output:
+[`proof/window_output.txt`](proof/window_output.txt).
 
 ## Using the date check
 
@@ -129,6 +146,21 @@ Source: [`docs/demo-diagnostic.html`](docs/demo-diagnostic.html).
 ![Illustration with made-up numbers: coverage, gain ratio, conditional MI and AUC](docs/demo-diagnostic-2.png)
 ![Illustration with made-up numbers: decision table and temporal check](docs/demo-diagnostic-3.png)
 </details>
+
+## With and without the skills
+
+Two tasks on invented data, three runs each, marked blind:
+
+| Task | Model | With the skill | Without | Out of |
+|---|---|---|---|---|
+| Three candidate features: one leaks, one is redundant, one is honest (`ml-feature-evaluator`) | Opus 5.6 | 12.0 | 11.7 | 12 |
+| | Sonnet 5.6 | 12.0 | 12.0 | 12 |
+| Sort 15 client fields into use, wait and leave out (`client-signal-triage`) | Opus 5.6 | 20.0 | 20.0 | 20 |
+| | Sonnet 5.6 | 20.0 | 20.0 | 20 |
+
+**A tie.** A current model finds these traps without the skills. What the skill adds is
+the script that checks every row, and the same questions asked every time. Neither was scored here.
+[Tasks, answers and scores](proof/with-and-without/).
 
 ## Limitations
 
