@@ -147,6 +147,21 @@ Source: [`docs/demo-diagnostic.html`](docs/demo-diagnostic.html).
 ![Illustration with made-up numbers: decision table and temporal check](docs/demo-diagnostic-3.png)
 </details>
 
+## With and without the skills
+
+Two tasks on invented data, three runs each, marked blind:
+
+| Task | Model | With the skill | Without | Out of |
+|---|---|---|---|---|
+| Three candidate features: one leaks, one is redundant, one is honest (`ml-feature-evaluator`) | Opus 5.6 | 12.0 | 11.7 | 12 |
+| | Sonnet 5.6 | 12.0 | 12.0 | 12 |
+| Sort 15 client fields into use, wait and leave out (`client-signal-triage`) | Opus 5.6 | 20.0 | 20.0 | 20 |
+| | Sonnet 5.6 | 20.0 | 20.0 | 20 |
+
+**A tie.** When the dates are in front of it, a current model finds the leak without this skill. What the skill adds is
+the script that checks every row, and the same questions asked every time. Neither was scored here.
+[Tasks, answers and scores](proof/with-and-without/).
+
 ## Limitations
 
 - **The date check trusts your dates.** A "last modified" column that a batch job rewrites will
