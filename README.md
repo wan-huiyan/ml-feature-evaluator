@@ -81,6 +81,14 @@ Outside Claude Code, replace `${CLAUDE_SKILL_DIR}` in the skill's commands with 
 | `ml-training-window-assessor` | you want to train on more history and need usable months per output |
 | `ml-scoring-select-drift` | scoring fails with `KeyError: [...] not in index` right after a retrain |
 
+**Training window, checked on made-up data.** Two outputs, one that takes up to 60 days to happen and
+one up to 270, twelve monthly target dates, data ending 2025-12-31. A plain count says 12 months for
+both. The skill's script says 11 and 4. On the slow output, training on all 12 months shows a positive
+rate of 0.102 where the real one is 0.153 (302 positives labelled as negatives); on its 4 months the
+two agree. No made-up outcome takes longer than its stated window, which real data may not respect.
+Script: [`proof/window_maturity.py`](proof/window_maturity.py). Output:
+[`proof/window_output.txt`](proof/window_output.txt).
+
 ## Using the date check
 
 Ask "was `plan_tier` known at prediction time?" or "should we add `plan_tier` to the model?". The
