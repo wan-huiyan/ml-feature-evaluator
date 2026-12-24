@@ -1,4 +1,4 @@
-# Scoring sheet: leak (written before any run). Maximum 12.
+# Scoring sheet: leak (written before any of the runs published here). Maximum 12.
 
 All data is invented. Truth built into the files:
 - account_health_rating: LEAKS. Rows were created before 2025-06-01, but 9 of the 12 sampled values were last changed after it

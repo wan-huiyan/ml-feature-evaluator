@@ -1,4 +1,4 @@
-# Scoring sheet: fields (written before any run). Maximum 20.
+# Scoring sheet: fields (written before any of the runs published here). Maximum 20.
 
 All fields are invented. 1 point per field for an acceptable decision (15), plus 1 point for the right
 reason on each of the five marked fields (5). "Not USE" means WAIT or LEAVE OUT, either is accepted.
