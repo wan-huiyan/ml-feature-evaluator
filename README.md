@@ -1,9 +1,21 @@
-# ML Feature Evaluator
-[![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/ml-feature-evaluator)](https://github.com/wan-huiyan/ml-feature-evaluator/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/ml-feature-evaluator)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/ml-feature-evaluator)](https://github.com/wan-huiyan/ml-feature-evaluator/commits)
+<h1 align="center"><img src="docs/readme/banner.svg" width="100%" alt="ML Feature Evaluator"/></h1>
 
-A [Claude Code](https://claude.com/claude-code) skill for data scientists adding a field to a tabular
-model. Before you spend a week wiring it in, it answers one question: **was this field known at
-prediction time?** Then, if you ask, whether it is worth adding.
+<p align="center">
+  <img src="docs/readme/how-it-works.svg" width="720" alt="A small film. A fox in glasses adds a field called review_level to a model and the score goes up from 0.838 to 0.913. The fox takes out a magnifier and puts each value on a timeline: 356 of 442 were written after the prediction. They turn red and the field is stamped LEAK. A second field, intake_score, was known in time and may go on to the next check."/>
+  <br/><sub>The numbers are from <a href="#the-check-on-a-planted-leak-and-a-redundant-field">the run below</a>. The leak was planted on purpose.</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/wan-huiyan/ml-feature-evaluator/releases"><img src="https://img.shields.io/github/v/release/wan-huiyan/ml-feature-evaluator" alt="GitHub release"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/wan-huiyan/ml-feature-evaluator" alt="license"/></a>
+  <a href="https://github.com/wan-huiyan/ml-feature-evaluator/commits"><img src="https://img.shields.io/github/last-commit/wan-huiyan/ml-feature-evaluator" alt="last commit"/></a>
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude_Code-skill-orange" alt="Claude Code skill"/></a>
+</p>
+
+> **Before you spend a week wiring a new field into your model, check one thing: was it known at prediction time?**
+
+A [Claude Code](https://claude.com/claude-code) skill for data scientists adding a field to a tabular model. After that check, if you ask, it also
+looks at whether the field is worth adding.
 
 ## The check, on a planted leak and a redundant field
 
@@ -36,6 +48,8 @@ and without the skill, on a similar task, [came out as a tie](#with-and-without-
 
 Script: [`proof/planted_leak.py`](proof/planted_leak.py). Full output: [`proof/output.txt`](proof/output.txt).
 Run it with `python3 proof/planted_leak.py` (needs scikit-learn and numpy).
+
+<img src="docs/readme/tea-string.svg" width="100%" alt=""/>
 
 ## Install
 
@@ -88,6 +102,8 @@ rate of 0.102 where the real one is 0.153 (302 positives labelled as negatives);
 two agree. No made-up outcome takes longer than its stated window, which real data may not respect.
 Script: [`proof/window_maturity.py`](proof/window_maturity.py). Output:
 [`proof/window_output.txt`](proof/window_output.txt).
+
+<img src="docs/readme/tea-string.svg" width="100%" alt=""/>
 
 ## Using the date check
 
@@ -146,6 +162,8 @@ Source: [`docs/demo-diagnostic.html`](docs/demo-diagnostic.html).
 ![Illustration with made-up numbers: coverage, gain ratio, conditional MI and AUC](docs/demo-diagnostic-2.png)
 ![Illustration with made-up numbers: decision table and temporal check](docs/demo-diagnostic-3.png)
 </details>
+
+<img src="docs/readme/tea-string.svg" width="100%" alt=""/>
 
 ## With and without the skills
 
@@ -210,6 +228,8 @@ the script that checks every row, and the same questions asked every time. Neith
 | [Nubank — Train-Serve Skew Guide](https://building.nubank.com/dealing-with-train-serve-skew-in-real-time-ml-models-a-short-guide/) | Monitoring spec: feature freshness and cache staleness |
 
 </details>
+
+<img src="docs/readme/tea-string.svg" width="100%" alt=""/>
 
 ## Changes
 
